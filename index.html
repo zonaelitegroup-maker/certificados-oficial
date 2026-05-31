@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Certificado Automático</title>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            background-color: #f0f0f0;
+            padding: 20px;
+        }
+
+        #contenedor-certificado {
+            width: 800px;
+            height: 600px;
+            margin: 0 auto;
+            position: relative;
+            background-color: white;
+            box-shadow: 0px 0px 15px rgba(0,0,0,0.2);
+        }
+
+        #imagen-fondo {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+
+        .texto-dinamico {
+            position: absolute;
+            width: 100%;
+            left: 0;
+            text-align: center;
+            z-index: 2;
+            color: #222;
+        }
+
+        /* === CONFIGURACIÓN DE TUS PORCENTAJES (TOP) === */
+        #nombre-estudiante {
+            top: 48%; 
+            font-size: 35px;
+            font-weight: bold;
+        }
+
+        #nombre-curso {
+            top: 65%;
+            font-size: 25px;
+        }
+
+        #fecha-curso {
+            top: 87%;
+            font-size: 15px;
+        }
+
+        .btn-descarga {
+            margin-top: 30px;
+            padding: 15px 30px;
+            font-size: 18px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        .btn-descarga:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="contenedor-certificado">
+        <img id="imagen-fondo" src="fondo-diploma.png" alt="Fondo Diploma">
+        
+        <div id="nombre-estudiante" class="texto-dinamico"></div>
+        <div id="nombre-curso" class="texto-dinamico"></div>
+        <div id="fecha-curso" class="texto-dinamico"></div>
+    </div>
+
+    <button class="btn-descarga" onclick="descargarPDF()">Descargar PDF de Certificado</button>
+
+    <script>
+        // OBJETO GLOBAL PARA GUARDAR LOS DATOS EXTRAÍDOS
+        let datosAlumno = { nombre: "Estudiante", curso: "Curso", fecha: "Fecha" };
+
+        // REGLA AUTOMÁTICA: Ejecutar apenas se abra la página en internet
+        window.onload = function() {
+            // 1. Capturamos la URL del navegador
+            const valoresURL = window.location.search;
+            const urlParams = new URLSearchParams(valoresURL);
+
+            // 2. Extraemos los parámetros dinámicos. Si no existen, pone un texto por defecto
+            datosAlumno.nombre = urlParams.get('nombre') || "Nombre del Estudiante";
+            datosAlumno.curso = urlParams.get('curso') || "Nombre del Curso";
+            datosAlumno.fecha = urlParams.get('fecha') || "Fecha de Emisión";
+
+            // 3. Inyectamos los datos reales en el certificado visual inmediatamente
+            document.getElementById("nombre-estudiante").innerText = datosAlumno.nombre;
+            document.getElementById("nombre-curso").innerText = datosAlumno.curso;
+            document.getElementById("fecha-curso").innerText = datosAlumno.fecha;
+        };
+
+        // FUNCIÓN DEL BOTÓN: Descarga el PDF con los datos que ya se cargaron
+        function descargarPDF() {
+            const elemento = document.getElementById('contenedor-certificado');
+            const opciones = {
+                margin:       0,
+                filename:     'Certificado_' + datosAlumno.nombre.replace(/ /g, "_") + '.pdf',
+                image:        { type: 'jpeg', quality: 1.0 },
+                html2canvas:  { scale: 2, useCORS: true },
+                jsPDF:        { unit: 'px', format: [800, 600], orientation: 'landscape' }
+            };
+
+            html2pdf().set(opciones).from(elemento).save();
+        }
+    </script>
+
+</body>
+</html>
